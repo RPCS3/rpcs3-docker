@@ -152,7 +152,7 @@ RUN \
 	rm ./*.tar.gz && \
 	rm -r openal-*
 
-ENV STATIC_LLVM_VER=22.1.8
+ENV STATIC_LLVM_VER=23.1.3
 # ARMSX3 patch: https://github.com/ARMSX2/ARMSX3/commit/b5a715adcf6f81d210fa5fa4d45bc64857ee0f94
 COPY patches/armsx3-aarch64-ghc-emergency-spill.patch /tmp/armsx3-aarch64-ghc-emergency-spill.patch
 RUN \
