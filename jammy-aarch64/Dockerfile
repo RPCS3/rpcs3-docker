@@ -21,76 +21,76 @@ RUN \
         add-apt-repository -y "deb http://apt.llvm.org/jammy/ llvm-toolchain-jammy-${LLVMVER} main" && \
         add-apt-repository -y ppa:ubuntu-toolchain-r/test && \
         apt-get -y install \
-                        build-essential \
-                        git \
-                        ccache \
-                        curl \
-                        libfreetype6 \
-                        xz-utils \
-                        unzip \
-                        openssl \
-                        file \
-                        sudo \
-                        \
-                        $GCC_BINARY \
-                        $GXX_BINARY \
-                        $CLANG_BINARY \
-                        $CLANGXX_BINARY \
-                        $LLD_BINARY \
-                        \
-                        libasound2-dev \
-                        libpulse-dev \
-                        libfreetype6-dev \
-                        libfontconfig-dev \
-                        zlib1g-dev \
-                        libedit-dev \
-                        libudev-dev \
-                        libevdev-dev \
-                        libssl-dev \
-                        libjack-dev \
-                        libsndio-dev \
-                        libcurl4-gnutls-dev \
-                        libusb-dev \
-                        libzstd-dev \
-                        libxrandr-dev \
-                        libglvnd-dev \
-                        libglu1-mesa-dev \
-                        libglu-dev \
-                        libv4l-dev \
-                        libdrm-dev \
-                        libdbus-1-dev \
-                        libatspi2.0-dev \
-                        yasm \
-                        nasm \
-                        libgmp-dev \
-                        libmp3lame-dev \
-                        libopenjp2-7-dev \
-                        libjack-dev \
-                        libtheora-dev \
-                        libwebp-dev \
-                        libopus-dev \
-                        libvorbis-dev \
-                        libvpx-dev \
-                        libx264-dev \
-                        libxml2-dev \
-                        ocl-icd-opencl-dev \
-                        libwayland-client0 \
-                        libwayland-server0 \
-                        libwayland-dev \
-                        libwayland-cursor0 \
-                        libx11-* \
-                        libxcb-* \
-                        libxkb* \
-                        libxcursor-dev \
-                        libxext-dev \
-                        libxfixes-dev \
-                        libxi-dev \
-                        libxss-dev \
-                        libxtst-dev \
-                        liburing-dev \
-                        libpng-dev libjpeg-turbo8-dev libtiff-dev libwebp-dev libgtest-dev python3 python3-venv python3-pip libsystemd-dev \
-                        libgmock-dev \
-                        meson &&\
+                build-essential \
+                git \
+                ccache \
+                curl \
+                libfreetype6 \
+                xz-utils \
+                unzip \
+                openssl \
+                file \
+                sudo \
+                \
+                $GCC_BINARY \
+                $GXX_BINARY \
+                $CLANG_BINARY \
+                $CLANGXX_BINARY \
+                $LLD_BINARY \
+                \
+                libasound2-dev \
+                libpulse-dev \
+                libfreetype6-dev \
+                libfontconfig-dev \
+                zlib1g-dev \
+                libedit-dev \
+                libudev-dev \
+                libevdev-dev \
+                libssl-dev \
+                libjack-dev \
+                libsndio-dev \
+                libcurl4-gnutls-dev \
+                libusb-dev \
+                libzstd-dev \
+                libxrandr-dev \
+                libglvnd-dev \
+                libglu1-mesa-dev \
+                libglu-dev \
+                libv4l-dev \
+                libdrm-dev \
+                libdbus-1-dev \
+                libatspi2.0-dev \
+                yasm \
+                nasm \
+                libgmp-dev \
+                libmp3lame-dev \
+                libopenjp2-7-dev \
+                libjack-dev \
+                libtheora-dev \
+                libwebp-dev \
+                libopus-dev \
+                libvorbis-dev \
+                libvpx-dev \
+                libx264-dev \
+                libxml2-dev \
+                ocl-icd-opencl-dev \
+                libwayland-client0 \
+                libwayland-server0 \
+                libwayland-dev \
+                libwayland-cursor0 \
+                libx11-* \
+                libxcb-* \
+                libxkb* \
+                libxcursor-dev \
+                libxext-dev \
+                libxfixes-dev \
+                libxi-dev \
+                libxss-dev \
+                libxtst-dev \
+                liburing-dev \
+                libpng-dev libjpeg-turbo8-dev libtiff-dev libwebp-dev libgtest-dev python3 python3-venv python3-pip libsystemd-dev \
+                libgmock-dev \
+                meson &&\
         apt-get clean autoclean && \
         apt-get autoremove --yes && \
         rm -rf /var/lib/apt
@@ -152,7 +152,7 @@ RUN \
 	rm ./*.tar.gz && \
 	rm -r openal-*
 
-ENV STATIC_LLVM_VER=23.1.3
+ENV STATIC_LLVM_VER=23.1.6
 # ARMSX3 patch: https://github.com/ARMSX2/ARMSX3/commit/b5a715adcf6f81d210fa5fa4d45bc64857ee0f94
 COPY patches/armsx3-aarch64-ghc-emergency-spill.patch /tmp/armsx3-aarch64-ghc-emergency-spill.patch
 RUN \
@@ -164,10 +164,24 @@ RUN \
 	git -C .. apply /tmp/armsx3-aarch64-ghc-emergency-spill.patch && \
 	rm /tmp/armsx3-aarch64-ghc-emergency-spill.patch && \
 	mkdir build && cd build && \
-	cmake .. -G Ninja -DCMAKE_C_COMPILER=$CLANG_BINARY -DCMAKE_CXX_COMPILER=$CLANGXX_BINARY -DCMAKE_INSTALL_PREFIX=/opt/llvm  \
-	-DLLVM_ENABLE_CXX1Y=ON -DLLVM_TARGETS_TO_BUILD="AArch64" -DCMAKE_BUILD_TYPE=MinSizeRel -DLLVM_USE_PERF=ON \
-	-DLLVM_BUILD_RUNTIME=OFF -DLLVM_BUILD_TOOLS=OFF -DLLVM_INCLUDE_DOCS=OFF -DLLVM_INCLUDE_EXAMPLES=OFF -DLLVM_INCLUDE_TESTS=OFF -DLLVM_INCLUDE_TOOLS=OFF \
-	-DLLVM_INCLUDE_UTILS=OFF -DLLVM_INCLUDE_BENCHMARKS=OFF -DWITH_POLLY=OFF -DLLVM_ENABLE_Z3_SOLVER=OFF && \
+	cmake .. -G Ninja \
+		-DCMAKE_C_COMPILER=$CLANG_BINARY \
+		-DCMAKE_CXX_COMPILER=$CLANGXX_BINARY \
+		-DCMAKE_INSTALL_PREFIX=/opt/llvm \
+		-DCMAKE_BUILD_TYPE=MinSizeRel \
+		-DLLVM_ENABLE_CXX1Y=ON \
+		-DLLVM_TARGETS_TO_BUILD="AArch64" \
+		-DLLVM_USE_PERF=ON \
+		-DLLVM_BUILD_RUNTIME=OFF \
+		-DLLVM_BUILD_TOOLS=OFF \
+		-DLLVM_INCLUDE_DOCS=OFF \
+		-DLLVM_INCLUDE_EXAMPLES=OFF \
+		-DLLVM_INCLUDE_TESTS=OFF \
+		-DLLVM_INCLUDE_TOOLS=OFF \
+		-DLLVM_INCLUDE_UTILS=OFF \
+		-DLLVM_INCLUDE_BENCHMARKS=OFF \
+		-DWITH_POLLY=OFF \
+		-DLLVM_ENABLE_Z3_SOLVER=OFF && \
 	ninja && \
 	ninja install && \
 	cd ../../.. && \
@@ -241,27 +255,27 @@ RUN \
         cd  qt-everywhere-src-* && \
         mkdir build && cd build && \
         cmake ../ -G Ninja \
-                        -DCMAKE_BUILD_TYPE=MinSizeRel \
-                        -DCMAKE_C_COMPILER=$CLANG_BINARY \
-                        -DCMAKE_CXX_COMPILER=$CLANGXX_BINARY \
-                        -DFEATURE_ffmpeg=ON \
-                        -DFEATURE_gstreamer=OFF \
-                        -DFEATURE_fontconfig=ON \
-                        -DFEATURE_system_freetype=ON \
-                        -DFEATURE_system_xcb_xinput=ON \
-                        -DFEATURE_openssl_linked=ON \
-                        -DFEATURE_gds=OFF \
-                        -DFEATURE_liburing=OFF \
-                        -DFEATURE_accessibility_atspi_bridge=ON \
-                        -DBUILD_qtwebview=OFF \
-                        -DBUILD_qtwebchannel=OFF \
-                        -DBUILD_qtwebengine=OFF \
-                        -DBUILD_qtquick3d=OFF \
-                        -DBUILD_qtgraphs=OFF \
-                        -DBUILD_qtquick3dphysics=OFF \
-                        -DBUILD_qtvirtualkeyboard=OFF \
-                        -DBUILD_qt3d=OFF \
-                        -DCMAKE_INSTALL_PREFIX=/usr && \
+                -DCMAKE_BUILD_TYPE=MinSizeRel \
+                -DCMAKE_C_COMPILER=$CLANG_BINARY \
+                -DCMAKE_CXX_COMPILER=$CLANGXX_BINARY \
+                -DFEATURE_ffmpeg=ON \
+                -DFEATURE_gstreamer=OFF \
+                -DFEATURE_fontconfig=ON \
+                -DFEATURE_system_freetype=ON \
+                -DFEATURE_system_xcb_xinput=ON \
+                -DFEATURE_openssl_linked=ON \
+                -DFEATURE_gds=OFF \
+                -DFEATURE_liburing=OFF \
+                -DFEATURE_accessibility_atspi_bridge=ON \
+                -DBUILD_qtwebview=OFF \
+                -DBUILD_qtwebchannel=OFF \
+                -DBUILD_qtwebengine=OFF \
+                -DBUILD_qtquick3d=OFF \
+                -DBUILD_qtgraphs=OFF \
+                -DBUILD_qtquick3dphysics=OFF \
+                -DBUILD_qtvirtualkeyboard=OFF \
+                -DBUILD_qt3d=OFF \
+                -DCMAKE_INSTALL_PREFIX=/usr && \
         echo "Need to cleanup for latest GCC/Clang" && \
         sed -i 's/<< line.v0//' ../qtquick3d/src/3rdparty/embree/kernels/geometry/pointi.h && \
         sed -i 's/<< a.u.lower//' ../qtquick3d/src/3rdparty/embree/kernels/subdiv/bezier_curve.h && \
