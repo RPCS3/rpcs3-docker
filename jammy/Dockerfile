@@ -80,21 +80,24 @@ RUN \
 	rm ./*.tar.gz && \
 	rm -r pipewire-*
 
-
 ENV OPENAL_VER=1.25.2
 RUN \
 	curl -sSfL -o openal.tar.gz https://github.com/kcat/openal-soft/archive/refs/tags/${OPENAL_VER}.tar.gz && \
 	tar -xf openal.tar.gz && \
 	cd openal-* && \
-	cmake -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_BUILD_TYPE=Release \
-		-DCMAKE_C_COMPILER=$GCC_BINARY -DCMAKE_CXX_COMPILER=$GXX_BINARY && \
+	cmake -B build -G Ninja \
+		-DCMAKE_INSTALL_PREFIX=/usr \
+		-DCMAKE_INSTALL_LIBDIR=lib \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DCMAKE_C_COMPILER=$GCC_BINARY \
+		-DCMAKE_CXX_COMPILER=$GXX_BINARY && \
 	cmake --build build && \
-  	cmake --install build && \
+	cmake --install build && \
 	cd .. && \
 	rm ./*.tar.gz && \
 	rm -r openal-*
 
-ENV STATIC_LLVM_VER=23.1.3
+ENV STATIC_LLVM_VER=23.1.6
 RUN \
 	curl -sSfLO https://github.com/llvm/llvm-project/releases/download/llvmorg-${STATIC_LLVM_VER}/llvm-project-${STATIC_LLVM_VER}.src.tar.xz && \
 	tar -xf llvm-*.tar.xz && \
@@ -133,8 +136,11 @@ RUN \
 	tar -xf Vulkan-Headers*.tar.gz && \
 	cd Vulkan-Headers* && \
 	mkdir build && cd build && \
-	cmake ../ -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=$GCC_BINARY -DCMAKE_CXX_COMPILER=$GXX_BINARY \
-	-DCMAKE_INSTALL_PREFIX=/usr && \
+	cmake ../ -G Ninja \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DCMAKE_C_COMPILER=$GCC_BINARY \
+		-DCMAKE_CXX_COMPILER=$GXX_BINARY \
+		-DCMAKE_INSTALL_PREFIX=/usr && \
 	ninja && \
 	ninja install && \
 	cd ../.. && \
@@ -145,8 +151,14 @@ RUN \
 	tar -xf Vulkan-Loader.tar.gz && \
 	cd Vulkan-Loader* && \
 	mkdir build && cd build && \
-	cmake ../ -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=$GCC_BINARY -DCMAKE_CXX_COMPILER=$GXX_BINARY \
-	-DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=/usr/lib -DCMAKE_INSTALL_SYSCONFDIR=/etc -DCMAKE_INSTALL_DATADIR=/share && \
+	cmake ../ -G Ninja \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DCMAKE_C_COMPILER=$GCC_BINARY \
+		-DCMAKE_CXX_COMPILER=$GXX_BINARY \
+		-DCMAKE_INSTALL_PREFIX=/usr \
+		-DCMAKE_INSTALL_LIBDIR=/usr/lib \
+		-DCMAKE_INSTALL_SYSCONFDIR=/etc \
+		-DCMAKE_INSTALL_DATADIR=/share && \
 	ninja && \
 	ninja install && \
 	cd ../.. && \
@@ -170,13 +182,13 @@ RUN \
 	tar -xf ./ffmpeg-*.tar.xz && \
 	cd ffmpeg-* && \
 	CFLAGS="${CFLAGS} -Os" CXXFLAGS="${CXXFLAGS} -Os" ./configure \
-	--prefix=/usr --disable-debug --disable-static --disable-stripping --enable-fontconfig --enable-gmp \
-	--enable-gpl \
-	--enable-libfreetype --enable-libjack --enable-libmp3lame \
-	--enable-libopenjpeg --enable-libopus --enable-libpulse \
-	--enable-libtheora --enable-libv4l2 \
-	--enable-libvorbis --enable-libvpx --enable-libwebp --enable-libx264 --enable-libxcb --enable-libxml2 \
-	--enable-nvdec --enable-nvenc --enable-ffnvcodec --enable-opencl --enable-opengl --enable-shared --enable-version3 && \
+		--prefix=/usr --disable-debug --disable-static --disable-stripping --enable-fontconfig --enable-gmp \
+		--enable-gpl \
+		--enable-libfreetype --enable-libjack --enable-libmp3lame \
+		--enable-libopenjpeg --enable-libopus --enable-libpulse \
+		--enable-libtheora --enable-libv4l2 \
+		--enable-libvorbis --enable-libvpx --enable-libwebp --enable-libx264 --enable-libxcb --enable-libxml2 \
+		--enable-nvdec --enable-nvenc --enable-ffnvcodec --enable-opencl --enable-opengl --enable-shared --enable-version3 && \
 	make -j$(nproc) && \
 	PREFIX=/usr make install && \
 	cd ../.. && \
@@ -233,14 +245,25 @@ RUN \
 	shellcheck --version
 
 # We need to build a custom version of SDL3 as well
-ENV SDLVER=3.4.20
+ENV SDLVER=3.4.22
 RUN \
 	curl -sSfL -o SDL.tar.gz https://github.com/libsdl-org/SDL/releases/download/release-${SDLVER}/SDL3-${SDLVER}.tar.gz && \
 	tar -xf SDL.tar.gz && \
 	cd SDL3* && \
 	mkdir build && cd build && \
-	cmake ../ -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=$CLANG_BINARY -DCMAKE_CXX_COMPILER=$CLANGXX_BINARY \
-	-DCMAKE_INSTALL_PREFIX=/usr -DSDL_DLOPEN=ON -DARTS=OFF -DESD=OFF -DNAS=OFF -DALSA=ON -DPULSEAUDIO_SHARED=ON -DRPATH=OFF -DCLOCK_GETTIME=ON && \
+	cmake ../ -G Ninja \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DCMAKE_C_COMPILER=$CLANG_BINARY \
+		-DCMAKE_CXX_COMPILER=$CLANGXX_BINARY \
+		-DCMAKE_INSTALL_PREFIX=/usr \
+		-DSDL_DLOPEN=ON \
+		-DARTS=OFF \
+		-DESD=OFF \
+		-DNAS=OFF \
+		-DALSA=ON \
+		-DPULSEAUDIO_SHARED=ON \
+		-DRPATH=OFF \
+		-DCLOCK_GETTIME=ON && \
 	ninja && \
 	ninja install && \
 	cd ../.. && \
